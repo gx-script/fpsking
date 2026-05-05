@@ -1,0 +1,88 @@
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local ToggleBtn = Instance.new("TextButton")
+local Title = Instance.new("TextLabel")
+local StatusLabel = Instance.new("TextLabel")
+local UIBox = Instance.new("UICorner")
+
+ScreenGui.Name = "GxExtraBoostUI"
+ScreenGui.Parent = game:GetService("CoreGui")
+ScreenGui.ResetOnSpawn = false
+
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+MainFrame.Position = UDim2.new(0.5, -75, 0.4, 0)
+MainFrame.Size = UDim2.new(0, 150, 0, 120)
+MainFrame.Active = true
+MainFrame.Draggable = true
+UIBox.CornerRadius = UDim.new(0, 10)
+UIBox.Parent = MainFrame
+
+Instance.new("UIStroke", MainFrame).Color = Color3.fromRGB(255, 255, 255)
+
+Title.Parent = MainFrame
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.Text = "GX VPS V2"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.SourceSansBold
+Title.TextSize = 18
+
+StatusLabel.Parent = MainFrame
+StatusLabel.Position = UDim2.new(0, 0, 0.75, 0)
+StatusLabel.Size = UDim2.new(1, 0, 0, 20)
+StatusLabel.Text = "Status: Default"
+StatusLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+StatusLabel.BackgroundTransparency = 1
+StatusLabel.TextSize = 12
+
+ToggleBtn.Parent = MainFrame
+ToggleBtn.Position = UDim2.new(0.1, 0, 0.35, 0)
+ToggleBtn.Size = UDim2.new(0.8, 0, 0, 40)
+ToggleBtn.Text = "BOOST OFF"
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.Font = Enum.Font.SourceSansBold
+Instance.new("UICorner", ToggleBtn)
+
+local isBoosting = false
+local originalData = {}
+
+local function ApplyBoost(v)
+    if v:IsA("BasePart") then
+        if not originalData[v] then
+            originalData[v] = {Color = v.Color, Material = v.Material}
+        end
+        v.Material = Enum.Material.SmoothPlastic
+        local avg = (v.Color.R + v.Color.G + v.Color.B) / 3
+        v.Color = avg > 0.5 and Color3.fromRGB(255, 255, 255) or Color3.fromRGB(0, 0, 0)
+    elseif v:IsA("Decal") or v:IsA("Texture") or v:IsA("Shirt") or v:IsA("Pants") or v:IsA("Accessory") then
+        v.Parent = nil 
+    end
+end
+
+ToggleBtn.MouseButton1Click:Connect(function()
+    isBoosting = not isBoosting
+    if isBoosting then
+        ToggleBtn.Text = "BOOST ON"
+        ToggleBtn.BackgroundColor3 = Color3.fromRGB(0, 150, 0)
+        StatusLabel.Text = "Mode: Black & White"
+        
+        settings().Rendering.QualityLevel = 1
+        for _, v in pairs(game:GetDescendants()) do
+            ApplyBoost(v)
+        end
+    else
+        ToggleBtn.Text = "BOOST OFF"
+        ToggleBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        StatusLabel.Text = "Status: Reset (Rejoin Recommended)"
+        -- Reset manual ke plastik polos namun warna tidak bisa 100% kembali tanpa data penuh
+        for part, data in pairs(originalData) do
+            if part and part.Parent then
+                part.Color = data.Color
+                part.Material = data.Material
+            end
+        end
+    end
+end)
